@@ -1,0 +1,13 @@
+{
+  "name": "magic-prompt-bag",
+  "version": "1.0.0",
+  "private": true,
+  "main": "server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node -e \"console.log('No build step required for Cloudflare Pages')\"",
+    "start": "node server.js"
+  }
+}

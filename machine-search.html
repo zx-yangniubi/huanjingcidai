@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>机器搜索 - 幻境词袋</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=47">
+</head>
+<body class="machine-page">
+  <div class="machine-ambient" aria-hidden="true">
+    <span class="machine-grid-layer"></span>
+    <span class="machine-scan-line"></span>
+    <span class="machine-orb machine-orb-a"></span>
+    <span class="machine-orb machine-orb-b"></span>
+  </div>
+  <main class="machine-shell">
+    <nav class="machine-topbar">
+      <a class="back-link" href="index.html?view=gallery">返回图库</a>
+      <div class="machine-nav-core" aria-hidden="true">
+        <span></span>
+        <strong>MAGIC PROMPT RADAR</strong>
+        <span></span>
+      </div>
+      <div class="machine-actions">
+        <button id="assistantSettingsButton" class="model-badge assistant-settings-trigger" type="button">AI 助手</button>
+        <button id="apiSettingsButton" class="model-badge api-settings-trigger" type="button">GPT Image 2.0</button>
+      </div>
+    </nav>
+
+    <section class="machine-hero-strip" aria-label="机器搜索状态">
+      <div>
+        <span class="machine-eyebrow">local-first intelligence</span>
+        <h1>机器搜索</h1>
+        <p>先锁定你的完整图库资源，再让助手判断匹配度、补全方向或生成新的生图提示词。</p>
+      </div>
+      <div class="machine-signal-stack" aria-hidden="true">
+        <span style="--i: 1"></span>
+        <span style="--i: 2"></span>
+        <span style="--i: 3"></span>
+      </div>
+    </section>
+
+    <section class="machine-layout">
+      <aside class="machine-chat-panel">
+        <div class="machine-bot-head">
+          <div class="bot-avatar" aria-hidden="true">
+            <span></span>
+            <i></i>
+          </div>
+          <div>
+            <span class="bot-kicker">本地图库优先</span>
+            <h1>机器搜索助手</h1>
+            <p id="assistantConfigStatus">AI 助手未配置</p>
+          </div>
+        </div>
+
+        <div id="chatLog" class="machine-chat-log">
+          <div class="chat-bubble assistant">
+            <strong>助手</strong>
+            <p>告诉我你想要的画面，我会先翻完整个本地图库，再判断是推荐已有资源，还是帮你生成新的生图提示词。</p>
+          </div>
+        </div>
+
+        <div class="machine-suggestions" aria-label="快速输入">
+          <button type="button" data-suggestion="黑白漫画感，强对比，未来城市里的孤独少女，适合竖版海报">黑白漫画海报</button>
+          <button type="button" data-suggestion="高级汽车商业摄影，杂志封面构图，极简排版">汽车商业摄影</button>
+          <button type="button" data-suggestion="APP 运营弹窗设计，高点击率，四宫格方案展示">APP 弹窗方案</button>
+        </div>
+
+        <div class="machine-composer">
+          <textarea id="machineQuery" rows="4" placeholder="输入你的创作需求，回车换行，Ctrl + Enter 发送"></textarea>
+          <div class="machine-composer-actions">
+            <button id="draftPromptBtn" class="machine-secondary-btn" type="button">生成新提示词</button>
+            <button id="searchMachineBtn" class="generate-btn" type="button">发送并搜索</button>
+          </div>
+        </div>
+      </aside>
+
+      <section class="machine-results-panel">
+        <div class="machine-results-head">
+          <div>
+            <span id="machineStats">正在读取本地图库...</span>
+            <h2>匹配资源</h2>
+          </div>
+          <button id="openQuickGenerateBtn" class="machine-secondary-btn" type="button">打开空白生成页</button>
+        </div>
+        <div id="machineResults" class="machine-results-grid"></div>
+      </section>
+    </section>
+  </main>
+
+  <div id="apiSettingsModal" class="api-settings-modal" aria-hidden="true">
+    <div class="api-settings-backdrop" data-api-settings-close></div>
+    <section class="api-settings-panel" role="dialog" aria-modal="true" aria-labelledby="apiSettingsTitle">
+      <button class="api-settings-close" type="button" data-api-settings-close aria-label="关闭">×</button>
+      <p class="api-settings-kicker">GPT Image 2.0</p>
+      <h2 id="apiSettingsTitle">API 接口设置</h2>
+      <p class="api-settings-copy">保存后，机器搜索助手和图片生成会使用这里的中转站地址和 Key。</p>
+
+      <label class="api-settings-field">
+        <span>API 网址</span>
+        <input id="apiBaseUrlInput" type="url" placeholder="https://api.example.com/v1" autocomplete="off">
+      </label>
+
+      <label class="api-settings-field">
+        <span>API Key</span>
+        <div class="secret-input-row">
+          <input id="apiKeyInput" type="password" placeholder="sk-..." autocomplete="off">
+          <button type="button" data-toggle-secret="#apiKeyInput" aria-label="显示 API Key">显示</button>
+        </div>
+      </label>
+
+      <p id="apiSettingsStatus" class="api-settings-status"></p>
+
+      <div class="api-settings-actions">
+        <button class="api-settings-secondary" type="button" data-api-settings-close>取消</button>
+        <button id="saveApiSettingsButton" class="api-settings-primary" type="button">保存设置</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="assistantSettingsModal" class="api-settings-modal" aria-hidden="true">
+    <div class="api-settings-backdrop" data-assistant-settings-close></div>
+    <section class="api-settings-panel" role="dialog" aria-modal="true" aria-labelledby="assistantSettingsTitle">
+      <button class="api-settings-close" type="button" data-assistant-settings-close aria-label="关闭">×</button>
+      <p class="api-settings-kicker">AI Assistant</p>
+      <h2 id="assistantSettingsTitle">助手接口设置</h2>
+      <p class="api-settings-copy">这里专门配置机器搜索聊天助手。可接 DeepSeek 或其他 OpenAI 兼容接口。</p>
+
+      <div class="assistant-provider-presets" aria-label="助手接口快捷配置">
+        <button type="button" data-assistant-preset="deepseek">DeepSeek 官方</button>
+        <button type="button" data-assistant-preset="openai-compatible">通用兼容</button>
+      </div>
+
+      <label class="api-settings-field">
+        <span>API 网址</span>
+        <input id="assistantBaseUrlInput" type="url" placeholder="https://api.deepseek.com" autocomplete="off">
+      </label>
+
+      <label class="api-settings-field">
+        <span>API Key</span>
+        <div class="secret-input-row">
+          <input id="assistantKeyInput" type="password" placeholder="sk-..." autocomplete="off">
+          <button type="button" data-toggle-secret="#assistantKeyInput" aria-label="显示助手 API Key">显示</button>
+        </div>
+      </label>
+
+      <label class="api-settings-field">
+        <span>模型名称</span>
+        <input id="assistantModelInput" type="text" value="deepseek-v4-flash" autocomplete="off">
+      </label>
+
+      <p id="assistantSettingsStatus" class="api-settings-status"></p>
+
+      <div class="api-settings-actions assistant-settings-actions">
+        <button class="api-settings-secondary" type="button" data-assistant-settings-close>取消</button>
+        <button id="testAssistantSettingsButton" class="api-settings-secondary" type="button">测试接口</button>
+        <button id="saveAssistantSettingsButton" class="api-settings-primary" type="button">保存助手接口</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="machine-search.js?v=6"></script>
+</body>
+</html>

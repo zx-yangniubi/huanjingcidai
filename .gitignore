@@ -1,0 +1,9 @@
+.env
+.env.*
+api-config.json
+assistant-api-config.json
+node_modules/
+tools/
+cloudflared.exe
+*.zip
+

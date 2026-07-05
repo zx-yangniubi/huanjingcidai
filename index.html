@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>幻境词袋</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=47">
+</head>
+<body class="app-locked">
+  <script>
+    (() => {
+      try {
+        localStorage.removeItem("magicPromptBagAppEntered");
+        const view = new URLSearchParams(window.location.search).get("view");
+        if (view === "gallery" || view === "liked" || window.location.hash === "#gallery" || window.location.hash === "#categoryFilters") {
+          document.documentElement.dataset.skipEntrance = "1";
+          document.body.classList.remove("app-locked");
+          document.body.classList.add("app-open");
+        }
+      } catch {}
+    })();
+  </script>
+  <section id="appEntrance" class="app-entrance" aria-labelledby="entranceTitle">
+    <video class="entrance-video" src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260418_063509_7d167302-4fd4-480b-8260-18ab572333d4.mp4" autoplay loop muted playsinline></video>
+    <div class="entrance-vignette" aria-hidden="true"></div>
+
+    <div class="entrance-nav-wrap">
+      <nav class="entrance-nav" aria-label="幻境词袋入口导航">
+        <a class="entrance-brand-pill" href="index.html" aria-label="幻境词袋">
+          <svg viewBox="0 0 256 256" class="entrance-logo" aria-hidden="true">
+            <path fill="#ffffff" d="M 128 192 L 128 256 L 64.5 256 L 32 223 L 0 192 L 0 128 L 64 128 Z M 256 192 L 256 256 L 192.5 256 L 160 223 L 128 192 L 128 128 L 192 128 Z M 128 64 L 128 128 L 64.5 128 L 32 95 L 0 64 L 0 0 L 64 0 Z M 256 64 L 256 128 L 192.5 128 L 160 95 L 128 64 L 128 0 L 192 0 Z"></path>
+          </svg>
+          <span>幻境词袋</span>
+        </a>
+
+        <div class="entrance-center-pill" aria-label="产品导航">
+          <a href="#gallery" data-open-app>画廊</a>
+          <a href="#categoryFilters" data-open-app>分类</a>
+          <a href="machine-search.html">机器搜索</a>
+          <a href="#categoryFilters" data-open-liked>喜欢</a>
+        </div>
+
+        <span class="entrance-nav-spacer" aria-hidden="true"></span>
+      </nav>
+    </div>
+
+    <div class="entrance-content">
+      <h1 id="entranceTitle" class="hero-title hero-word hero-word-one">capture</h1>
+      <h1 class="hero-title hero-word hero-word-two">your</h1>
+      <h1 class="hero-title hero-word hero-word-three">visions</h1>
+
+      <p class="entrance-description">把精选提示词、灵感图片和 gpt image 2.0 生成工作流收进同一个创作入口。</p>
+
+      <div class="entrance-stat stat-top">
+        <div class="stat-row">
+          <span class="stat-line rotate-positive"></span>
+          <strong>3570</strong>
+        </div>
+        <p>精选提示词</p>
+      </div>
+
+      <div class="entrance-stat stat-left">
+        <div class="stat-row">
+          <strong>999+</strong>
+          <span class="stat-line rotate-negative"></span>
+        </div>
+        <p>收藏灵感</p>
+      </div>
+
+      <div class="entrance-stat stat-right">
+        <div class="stat-row">
+          <span class="stat-line rotate-negative"></span>
+          <strong>2.0</strong>
+        </div>
+        <p>gpt image 模型</p>
+      </div>
+
+      <button id="openAppButton" class="entrance-jelly-portal" type="button" aria-label="进入创作世界">
+        <span class="portal-glow" aria-hidden="true"></span>
+        <span class="portal-copy">
+          <strong>进入创作世界</strong>
+          <small>打开图库与生成工作台</small>
+        </span>
+      </button>
+    </div>
+
+    <div class="entrance-bottom-gradient" aria-hidden="true"></div>
+  </section>
+  <div class="manga-motion" aria-hidden="true">
+    <span class="motion-paper paper-one"></span>
+    <span class="motion-paper paper-two"></span>
+    <span class="motion-paper paper-three"></span>
+    <span class="motion-paper paper-four"></span>
+    <span class="motion-streak streak-one"></span>
+    <span class="motion-streak streak-two"></span>
+    <span class="motion-grain"></span>
+  </div>
+  <main>
+    <header class="brand-hero">
+      <a class="brand-link" href="index.html" aria-label="返回全部图库">
+        <span class="logo-field" aria-hidden="true">
+          <i></i>
+          <b></b>
+          <em></em>
+        </span>
+        <span class="brand-copy">
+          <strong>幻境词袋</strong>
+          <small>GPT Image 2.0 提示词图库</small>
+        </span>
+      </a>
+
+      <div class="brand-pills" aria-label="图库状态">
+        <span>精选图库</span>
+        <button id="homeApiSettingsButton" class="brand-pill-button" type="button">GPT Image 2.0</button>
+        <button id="likedSummary" class="brand-pill-button brand-liked-button" type="button">喜欢 0</button>
+      </div>
+    </header>
+
+    <a class="machine-bot-launcher" href="machine-search.html" aria-label="打开机器搜索" draggable="false">
+      <span class="bot-launcher-shadow" aria-hidden="true"></span>
+      <span class="bot-launcher-body" aria-hidden="true">
+        <span class="bot-launcher-face">
+          <i></i>
+          <i></i>
+          <b></b>
+        </span>
+        <span class="bot-launcher-arm arm-left"></span>
+        <span class="bot-launcher-arm arm-right"></span>
+      </span>
+      <span class="bot-launcher-bubble"><span class="bot-launcher-bubble-text">机器搜索</span></span>
+    </a>
+
+    <section class="search-panel">
+      <label class="search-box">
+        <span class="search-icon" aria-hidden="true"></span>
+        <input id="imageSearch" name="galleryOnlyKeywordSearch" type="search" autocomplete="off" autocorrect="off" spellcheck="false" value="" placeholder="" aria-label="输入关键词锁定图片">
+      </label>
+    </section>
+
+    <section id="categoryFilters" class="category-filters" aria-label="图片分类"></section>
+
+    <section id="gallery" class="gallery" aria-label="提示词卡片"></section>
+    <div id="galleryStatus" class="gallery-status">正在加载...</div>
+  </main>
+  <div id="apiSettingsModal" class="api-settings-modal" aria-hidden="true">
+    <div class="api-settings-backdrop" data-api-settings-close></div>
+    <section class="api-settings-panel" role="dialog" aria-modal="true" aria-labelledby="apiSettingsTitle">
+      <button class="api-settings-close" type="button" data-api-settings-close aria-label="关闭">×</button>
+      <p class="api-settings-kicker">GPT Image 2.0</p>
+      <h2 id="apiSettingsTitle">API 接口设置</h2>
+      <p class="api-settings-copy">保存后，下一次图片生成会直接使用这里的新中转站地址和 Key。</p>
+
+      <label class="api-settings-field">
+        <span>API 网址</span>
+        <input id="apiBaseUrlInput" name="imageApiEndpointSetting" type="text" inputmode="url" placeholder="https://api.example.com/v1" autocomplete="new-password">
+      </label>
+
+      <label class="api-settings-field">
+        <span>API Key</span>
+        <div class="secret-input-row">
+          <input id="apiKeyInput" name="imageApiSecretSetting" type="password" placeholder="sk-..." autocomplete="new-password">
+          <button type="button" data-toggle-secret="#apiKeyInput" aria-label="显示 API Key">显示</button>
+        </div>
+      </label>
+
+      <p id="apiSettingsStatus" class="api-settings-status"></p>
+
+      <div class="api-settings-actions">
+        <button class="api-settings-secondary" type="button" data-api-settings-close>取消</button>
+        <button id="saveApiSettingsButton" class="api-settings-primary" type="button">保存设置</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="index.js?v=39"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+.git/
+**/.git/
+node_modules/
+**/node_modules/
+tools/
+**/tools/
+**/cloudflared.exe
+.env
+.env.*
+api-config.json
+assistant-api-config.json
+backup*/
+release/
+*.zip
+

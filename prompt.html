@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>图片生成 - GPT Image 2.0</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=47">
+</head>
+<body class="generator-page">
+  <main class="generator-shell">
+    <nav class="generator-topbar">
+      <a class="back-link" href="index.html?view=gallery">返回图库</a>
+      <button id="apiSettingsButton" class="model-badge api-settings-trigger" type="button">GPT Image 2.0</button>
+    </nav>
+
+    <section class="generator-layout">
+      <aside class="source-pane">
+        <div class="reference-card">
+          <img id="referenceImage" src="" alt="">
+          <div class="reference-overlay">
+            <span id="categoryLabel">海报设计</span>
+            <strong id="promptTitle">图片生成</strong>
+          </div>
+        </div>
+
+        <div class="module-heading">
+          <span>海报设计</span>
+          <h1 id="pageTitle">图片生成工作台</h1>
+        </div>
+
+        <label class="field-block">
+          <span>提示词内容</span>
+          <textarea id="promptText" rows="12"></textarea>
+        </label>
+
+        <div class="field-block">
+          <span>标签</span>
+          <div id="tagList" class="tag-list"></div>
+        </div>
+      </aside>
+
+      <section class="control-pane">
+        <div class="settings-grid">
+          <label class="field-block">
+            <span>接入模型</span>
+            <select id="modelSelect">
+              <option value="gpt-image-2">GPT Image 2.0</option>
+            </select>
+          </label>
+
+          <label class="field-block">
+            <span>图片比例</span>
+            <select id="ratioSelect">
+              <option value="1:1">1:1 正方形</option>
+              <option value="4:3">4:3 横版海报</option>
+              <option value="3:4">3:4 竖版海报</option>
+              <option value="16:9">16:9 宽屏</option>
+              <option value="9:16">9:16 竖屏</option>
+            </select>
+          </label>
+
+          <label class="field-block">
+            <span>图片分辨率</span>
+            <select id="resolutionSelect">
+              <option value="2k">2K（标准质量）</option>
+              <option value="4k" selected>4K（高清质量）</option>
+            </select>
+          </label>
+        </div>
+
+        <p class="option-note">当前接口按 GPT Image 支持尺寸生成，2K/4K 用于切换标准/高清渲染质量。</p>
+
+        <button id="generateBtn" class="generate-btn">生成图片</button>
+        <p id="statusText" class="status-text"></p>
+
+        <div class="result-actions">
+          <a id="downloadImageLink" class="result-action-link" href="#" download="gpt-image-result.png">下载图片</a>
+          <a id="openImageLink" class="result-action-link" href="#" target="_blank" rel="noopener">查看图片</a>
+        </div>
+
+        <div class="generated-card">
+          <div id="generationLoader" class="generation-loader" aria-hidden="true">
+            <div class="loader-stage">
+              <span class="ink-ring"></span>
+              <span class="paper paper-a"></span>
+              <span class="paper paper-b"></span>
+              <span class="paper paper-c"></span>
+              <span class="scanline"></span>
+            </div>
+            <strong>正在生产画面</strong>
+            <p>提示词正在被拆解、构图和上色</p>
+          </div>
+          <div id="outputEmpty" class="output-empty">
+            <span class="empty-preview-icon" aria-hidden="true">
+              <i></i>
+            </span>
+            <strong>等待生成</strong>
+            <p>选择参数后点击生成，图片会显示在这里</p>
+          </div>
+          <img id="generatedImage" alt="生成图片">
+        </div>
+      </section>
+    </section>
+  </main>
+  <div id="apiSettingsModal" class="api-settings-modal" aria-hidden="true">
+    <div class="api-settings-backdrop" data-api-settings-close></div>
+    <section class="api-settings-panel" role="dialog" aria-modal="true" aria-labelledby="apiSettingsTitle">
+      <button class="api-settings-close" type="button" data-api-settings-close aria-label="关闭">×</button>
+      <p class="api-settings-kicker">GPT Image 2.0</p>
+      <h2 id="apiSettingsTitle">API 接口设置</h2>
+      <p class="api-settings-copy">保存后，下一次图片生成会直接使用这里的新中转站地址和 Key。</p>
+
+      <label class="api-settings-field">
+        <span>API 网址</span>
+        <input id="apiBaseUrlInput" type="url" placeholder="https://api.example.com/v1" autocomplete="off">
+      </label>
+
+      <label class="api-settings-field">
+        <span>API Key</span>
+        <div class="secret-input-row">
+          <input id="apiKeyInput" type="password" placeholder="sk-..." autocomplete="off">
+          <button type="button" data-toggle-secret="#apiKeyInput" aria-label="显示 API Key">显示</button>
+        </div>
+      </label>
+
+      <p id="apiSettingsStatus" class="api-settings-status"></p>
+
+      <div class="api-settings-actions">
+        <button class="api-settings-secondary" type="button" data-api-settings-close>取消</button>
+        <button id="saveApiSettingsButton" class="api-settings-primary" type="button">保存设置</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="prompt.js?v=17"></script>
+</body>
+</html>
