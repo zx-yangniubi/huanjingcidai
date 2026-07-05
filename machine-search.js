@@ -3,6 +3,9 @@ const queryInput = document.querySelector("#machineQuery");
 const searchGalleryBtn = document.querySelector("#searchGalleryBtn");
 const sendChatBtn = document.querySelector("#sendChatBtn");
 const resultsEl = document.querySelector("#machineResults");
+const machineLayout = document.querySelector(".machine-layout");
+const machineChatPanel = document.querySelector(".machine-chat-panel");
+const machineResultsPanel = document.querySelector(".machine-results-panel");
 const statsEl = document.querySelector("#machineStats");
 const assistantModelInput = document.querySelector("#assistantModelInput");
 const assistantConfigStatus = document.querySelector("#assistantConfigStatus");
@@ -39,6 +42,27 @@ function normalize(value) {
 
 function compactText(value) {
   return String(value || "").replace(/\s+/g, " ").trim();
+}
+
+function canScrollPanel(panel, deltaY) {
+  if (!panel || deltaY === 0) return false;
+  if (deltaY > 0) return panel.scrollTop + panel.clientHeight < panel.scrollHeight - 1;
+  return panel.scrollTop > 1;
+}
+
+function syncMachinePanelScroll(event) {
+  if (window.matchMedia("(max-width: 1120px)").matches) return;
+  if (event.target.closest("textarea, input, select, .machine-suggestions")) return;
+
+  const deltaY = event.deltaY;
+  const panels = [machineChatPanel, machineResultsPanel].filter(Boolean);
+  const scrollablePanels = panels.filter((panel) => canScrollPanel(panel, deltaY));
+  if (!scrollablePanels.length) return;
+
+  event.preventDefault();
+  scrollablePanels.forEach((panel) => {
+    panel.scrollTop += deltaY;
+  });
 }
 
 function tokenize(value) {
@@ -530,6 +554,7 @@ assistantSettingsButton?.addEventListener("click", openAssistantSettingsModal);
 saveAssistantSettingsButton?.addEventListener("click", saveAssistantSettings);
 testAssistantSettingsButton?.addEventListener("click", testAssistantSettings);
 assistantSettingsCloseButtons.forEach((button) => button.addEventListener("click", closeAssistantSettingsModal));
+machineLayout?.addEventListener("wheel", syncMachinePanelScroll, { passive: false });
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     closeApiSettingsModal();
