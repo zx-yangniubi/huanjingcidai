@@ -31,6 +31,7 @@ const assistantPresetButtons = document.querySelectorAll("[data-assistant-preset
 let allPrompts = [];
 let lastMatches = [];
 let assistantConfigured = false;
+let chatHistory = [];
 
 function normalize(value) {
   return String(value || "").normalize("NFKC").trim().toLowerCase();
@@ -182,7 +183,7 @@ function candidatePayload(matches) {
   }));
 }
 
-async function askAssistant(mode, query, matches = []) {
+async function askAssistant(mode, query, matches = [], history = []) {
   const response = await fetch("/api/assistant", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -190,7 +191,8 @@ async function askAssistant(mode, query, matches = []) {
       mode,
       query,
       model: assistantModelInput?.value.trim() || "deepseek-v4-flash",
-      candidates: candidatePayload(matches)
+      candidates: candidatePayload(matches),
+      history
     })
   });
   const json = await readJsonResponse(response);
@@ -233,12 +235,17 @@ async function sendChatMessage() {
 
   sendChatBtn.disabled = true;
   addBubble("user", query);
+  queryInput.value = "";
   const { matches } = updateGalleryMatches(query);
 
   try {
-    const answer = await askAssistant("chat", query, matches);
+    const history = chatHistory.slice(-10);
+    const answer = await askAssistant("chat", query, matches, history);
+    chatHistory.push({ role: "user", content: query }, { role: "assistant", content: answer });
+    if (chatHistory.length > 20) chatHistory = chatHistory.slice(-20);
     addBubble("assistant", answer);
   } catch (error) {
+    queryInput.value = query;
     addBubble("assistant", error.message);
   } finally {
     sendChatBtn.disabled = false;

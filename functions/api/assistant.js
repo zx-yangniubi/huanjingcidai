@@ -15,6 +15,12 @@ export async function onRequestPost({ request }) {
 
   const mode = ["prompt", "review", "chat"].includes(input.mode) ? input.mode : "chat";
   const candidates = Array.isArray(input.candidates) ? input.candidates.slice(0, 12) : [];
+  const history = Array.isArray(input.history)
+    ? input.history
+      .filter((item) => ["user", "assistant"].includes(item?.role) && String(item?.content || "").trim())
+      .slice(-10)
+      .map((item) => ({ role: item.role, content: String(item.content).slice(0, 2000) }))
+    : [];
   const candidateText = candidates.map((item, index) => [
     `${index + 1}. ID: ${item.id}`,
     `标题: ${item.title || ""}`,
@@ -27,7 +33,7 @@ export async function onRequestPost({ request }) {
   const systemByMode = {
     prompt: "你是专业中文生图提示词设计师。根据用户需求生成一段具体、可直接用于图像生成的中文提示词。不要写解释，不要写 Markdown 标题，只输出提示词正文。",
     review: "你是图库检索助手。你需要优先基于候选图库结果回答，用中文简洁说明最匹配的 3-5 个图库资源以及原因。如果候选明显不贴合，最后询问用户是否需要你辅助生成新的生图提示词。",
-    chat: "你是幻境词袋的 AI 创作助手，可以和用户正常聊天。用户提到找图、图库、素材、参考图时，优先结合候选图库资源回答；用户要求写生图提示词时，可以生成具体中文提示词；普通问题就直接自然回答。不要强制每次都推荐资源或生成提示词。"
+    chat: "你是幻境词袋的 AI 创作助手，可以和用户正常聊天。你的表达要贴近这个产品的设计气质：大胆、有视觉冲击力、偏高级创作工具，而不是普通客服。用户提到找图、图库、素材、参考图时，优先结合候选图库资源回答；用户要求写生图提示词时，可以生成具体中文提示词；普通问题就直接自然回答。不要强制每次都推荐资源或生成提示词。"
   };
 
   const userByMode = {
@@ -36,16 +42,24 @@ export async function onRequestPost({ request }) {
     chat: `用户消息：${query}\n\n可参考的本地图库候选资源如下。只有当它们和用户问题有关时才使用；如果无关，请忽略它们，正常聊天回答。\n\n${candidateText || "没有候选结果"}`
   };
 
+  const messages = mode === "chat"
+    ? [
+      { role: "system", content: systemByMode[mode] },
+      ...history,
+      { role: "user", content: userByMode[mode] }
+    ]
+    : [
+      { role: "system", content: systemByMode[mode] },
+      { role: "user", content: userByMode[mode] }
+    ];
+
   try {
     const upstream = await fetch(`${baseUrl}/chat/completions`, {
       method: "POST",
       headers: { "authorization": `Bearer ${apiKey}`, "content-type": "application/json" },
       body: JSON.stringify({
         model,
-        messages: [
-          { role: "system", content: systemByMode[mode] },
-          { role: "user", content: userByMode[mode] }
-        ],
+        messages,
         temperature: mode === "prompt" ? 0.75 : 0.45,
         max_tokens: mode === "prompt" ? 900 : 900
       })
