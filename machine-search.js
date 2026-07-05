@@ -52,7 +52,7 @@ function canScrollPanel(panel, deltaY) {
 
 function syncMachinePanelScroll(event) {
   if (window.matchMedia("(max-width: 1120px)").matches) return;
-  if (event.target.closest("textarea, input, select, .machine-suggestions, .api-settings-modal.is-open")) return;
+  if (event.target.closest("textarea, input, select, .machine-chat-log, .machine-suggestions, .api-settings-modal.is-open")) return;
 
   const deltaY = event.deltaY;
   const panels = [machineChatPanel, machineResultsPanel].filter(Boolean);

@@ -5584,17 +5584,22 @@ body:has(.machine-bot-launcher.is-dragging) {
   }
 
   .machine-page .machine-chat-log {
-    max-height: none;
-    overflow: visible;
+    max-height: calc(100vh - 468px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 8px;
   }
 
   .machine-page .machine-chat-panel::-webkit-scrollbar,
-  .machine-page .machine-results-panel::-webkit-scrollbar {
+  .machine-page .machine-results-panel::-webkit-scrollbar,
+  .machine-page .machine-chat-log::-webkit-scrollbar {
     width: 8px;
   }
 
   .machine-page .machine-chat-panel::-webkit-scrollbar-thumb,
-  .machine-page .machine-results-panel::-webkit-scrollbar-thumb {
+  .machine-page .machine-results-panel::-webkit-scrollbar-thumb,
+  .machine-page .machine-chat-log::-webkit-scrollbar-thumb {
     border-radius: 999px;
     background: linear-gradient(180deg, rgba(0, 229, 255, 0.45), rgba(255, 56, 137, 0.28));
   }
