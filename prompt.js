@@ -34,10 +34,36 @@ const apiSettingsCloseButtons = document.querySelectorAll("[data-api-settings-cl
 const secretToggleButtons = document.querySelectorAll("[data-toggle-secret]");
 
 let selected = null;
+let generatedObjectUrl = "";
 
 function setGenerating(active) {
   generationLoader?.classList.toggle("is-visible", active);
   generationLoader?.closest(".generated-card")?.classList.toggle("is-generating", active);
+}
+
+function clearGeneratedObjectUrl() {
+  if (generatedObjectUrl) URL.revokeObjectURL(generatedObjectUrl);
+  generatedObjectUrl = "";
+}
+
+async function linkableImageUrl(image) {
+  if (!String(image || "").startsWith("data:image/")) return image;
+  const blob = await (await fetch(image)).blob();
+  generatedObjectUrl = URL.createObjectURL(blob);
+  return generatedObjectUrl;
+}
+
+async function showGeneratedImage(result) {
+  clearGeneratedObjectUrl();
+  generatedImage.src = result.image;
+  generatedImage.classList.add("is-visible");
+  const href = await linkableImageUrl(result.image);
+  openImageLink.href = href;
+  downloadImageLink.href = href;
+  downloadImageLink.download = `${(selected?.title || "gpt-image-result").replace(/[\\/:*?"<>|]/g, "-")}.png`;
+  openImageLink.classList.add("is-visible");
+  downloadImageLink.classList.add("is-visible");
+  outputEmpty.style.display = "none";
 }
 
 backLink?.addEventListener("click", (event) => {
@@ -287,6 +313,7 @@ generateBtn.addEventListener("click", async () => {
   downloadImageLink.classList.remove("is-visible");
   openImageLink.removeAttribute("href");
   downloadImageLink.removeAttribute("href");
+  clearGeneratedObjectUrl();
   outputEmpty.style.display = "none";
   setGenerating(true);
 
@@ -320,14 +347,7 @@ generateBtn.addEventListener("click", async () => {
 
     statusText.textContent = started.status === "done" ? "生成完成，正在显示图片..." : "任务已提交，正在排队...";
     const result = started.status === "done" && started.image ? started : await waitForJob(started.jobId);
-    generatedImage.src = result.image;
-    generatedImage.classList.add("is-visible");
-    openImageLink.href = result.image;
-    downloadImageLink.href = result.image;
-    downloadImageLink.download = `${(selected?.title || "gpt-image-result").replace(/[\\/:*?"<>|]/g, "-")}.png`;
-    openImageLink.classList.add("is-visible");
-    downloadImageLink.classList.add("is-visible");
-    outputEmpty.style.display = "none";
+    await showGeneratedImage(result);
     setGenerating(false);
     statusText.textContent = `生成完成：${result.size}，${result.quality || "medium"} 质量`;
   } catch (error) {

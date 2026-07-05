@@ -15,10 +15,36 @@ const apiSettingsStatus = document.querySelector("#apiSettingsStatus");
 const saveApiSettingsButton = document.querySelector("#saveApiSettingsButton");
 const apiSettingsCloseButtons = document.querySelectorAll("[data-api-settings-close]");
 const secretToggleButtons = document.querySelectorAll("[data-toggle-secret]");
+let generatedObjectUrl = "";
 
 function setGenerating(active) {
   generationLoader?.classList.toggle("is-visible", active);
   generationLoader?.closest(".generated-card")?.classList.toggle("is-generating", active);
+}
+
+function clearGeneratedObjectUrl() {
+  if (generatedObjectUrl) URL.revokeObjectURL(generatedObjectUrl);
+  generatedObjectUrl = "";
+}
+
+async function linkableImageUrl(image) {
+  if (!String(image || "").startsWith("data:image/")) return image;
+  const blob = await (await fetch(image)).blob();
+  generatedObjectUrl = URL.createObjectURL(blob);
+  return generatedObjectUrl;
+}
+
+async function showGeneratedImage(result) {
+  clearGeneratedObjectUrl();
+  generatedImage.src = result.image;
+  generatedImage.classList.add("is-visible");
+  const href = await linkableImageUrl(result.image);
+  openImageLink.href = href;
+  downloadImageLink.href = href;
+  downloadImageLink.download = "quick-generate-result.png";
+  openImageLink.classList.add("is-visible");
+  downloadImageLink.classList.add("is-visible");
+  outputEmpty.style.display = "none";
 }
 
 function sleep(ms) {
@@ -119,6 +145,9 @@ generateBtn.addEventListener("click", async () => {
   generatedImage.classList.remove("is-visible");
   openImageLink.classList.remove("is-visible");
   downloadImageLink.classList.remove("is-visible");
+  openImageLink.removeAttribute("href");
+  downloadImageLink.removeAttribute("href");
+  clearGeneratedObjectUrl();
   outputEmpty.style.display = "none";
   setGenerating(true);
 
@@ -137,14 +166,7 @@ generateBtn.addEventListener("click", async () => {
     if (!response.ok) throw new Error(started.error || "提交生成任务失败");
 
     const result = started.status === "done" && started.image ? started : await waitForJob(started.jobId);
-    generatedImage.src = result.image;
-    generatedImage.classList.add("is-visible");
-    openImageLink.href = result.image;
-    downloadImageLink.href = result.image;
-    downloadImageLink.download = "quick-generate-result.png";
-    openImageLink.classList.add("is-visible");
-    downloadImageLink.classList.add("is-visible");
-    outputEmpty.style.display = "none";
+    await showGeneratedImage(result);
     statusText.textContent = `生成完成：${result.size}，${result.quality || "medium"} 质量`;
   } catch (error) {
     outputEmpty.style.display = "grid";
