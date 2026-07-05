@@ -52,12 +52,12 @@ function canScrollPanel(panel, deltaY) {
 
 function syncMachinePanelScroll(event) {
   if (window.matchMedia("(max-width: 1120px)").matches) return;
-  if (event.target.closest("textarea, input, select, .machine-suggestions")) return;
+  if (event.target.closest("textarea, input, select, .machine-suggestions, .api-settings-modal.is-open")) return;
 
   const deltaY = event.deltaY;
   const panels = [machineChatPanel, machineResultsPanel].filter(Boolean);
   const scrollablePanels = panels.filter((panel) => canScrollPanel(panel, deltaY));
-  if (!scrollablePanels.length) return;
+  if (!panels.length) return;
 
   event.preventDefault();
   scrollablePanels.forEach((panel) => {
@@ -554,7 +554,7 @@ assistantSettingsButton?.addEventListener("click", openAssistantSettingsModal);
 saveAssistantSettingsButton?.addEventListener("click", saveAssistantSettings);
 testAssistantSettingsButton?.addEventListener("click", testAssistantSettings);
 assistantSettingsCloseButtons.forEach((button) => button.addEventListener("click", closeAssistantSettingsModal));
-machineLayout?.addEventListener("wheel", syncMachinePanelScroll, { passive: false });
+document.addEventListener("wheel", syncMachinePanelScroll, { passive: false });
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     closeApiSettingsModal();
