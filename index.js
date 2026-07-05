@@ -38,6 +38,7 @@ let indexReady = false;
 let indexSearch = "";
 let indexPromise = null;
 let indexRunId = 0;
+let localPromptIndexPromise = null;
 let renderCursor = 0;
 let restoreState = readReturnState();
 let restoreDone = false;
@@ -788,6 +789,31 @@ function rebuildCategoryIndex(items) {
   }
 }
 
+async function loadLocalPromptIndex() {
+  if (localPromptIndexPromise) return localPromptIndexPromise;
+  localPromptIndexPromise = fetch("/data/prompts-index.json", { cache: "force-cache" })
+    .then(async (response) => {
+      const json = await response.json();
+      if (!response.ok || !json.success) throw new Error(json.error || "本地图库索引加载失败");
+      return json.data || [];
+    });
+  return localPromptIndexPromise;
+}
+
+function itemMatchesSearch(item, search) {
+  const query = normalize(search);
+  if (!query) return true;
+  return normalize([
+    item.title,
+    item.description,
+    item.content,
+    item.search_text,
+    item.categoryDisplayName,
+    item.category,
+    ...(item.tags || [])
+  ].join(" ")).includes(query);
+}
+
 async function buildFullIndex(search = "") {
   const runId = ++indexRunId;
   indexReady = false;
@@ -798,26 +824,9 @@ async function buildFullIndex(search = "") {
   renderCategoryFilters();
   setStatus("正在整理全部分类...");
 
-  const params = new URLSearchParams();
-  if (search) params.set("search", search);
-  let json = null;
-  for (let attempt = 0; attempt < 180; attempt += 1) {
-    const response = await fetch(`/api/prompthub/index?${params}`, { cache: "no-store" });
-    json = await response.json();
-    if (runId !== indexRunId) throw new Error("索引任务已更新");
-    if (response.ok && json.success) break;
-    if (json.indexing) {
-      const totalText = json.total ? `/${json.total}` : "";
-      setStatus(`正在整理全部分类 ${json.indexed || 0}${totalText}`);
-      await delay(3000);
-      continue;
-    }
-    throw new Error(json.error || "分类整理失败");
-  }
-
-  if (!json?.success) throw new Error("分类整理等待超时");
-
-  const allItems = json.data || [];
+  const localItems = await loadLocalPromptIndex();
+  if (runId !== indexRunId) throw new Error("索引任务已更新");
+  const allItems = localItems.filter((item) => itemMatchesSearch(item, search));
   rememberItems(allItems);
   if (runId !== indexRunId) throw new Error("索引任务已更新");
   rebuildCategoryIndex(allItems);
@@ -902,27 +911,20 @@ async function fetchPromptPage(pageNumber, search, { prepareSizes = true } = {})
   const key = pageCacheKey(pageNumber, search);
   if (pageCache.has(key)) return pageCache.get(key);
 
-  const params = new URLSearchParams({
-    page: String(pageNumber),
-    limit: "40",
-    sortBy: "newest"
-  });
-  if (search) params.set("search", search);
-
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 15000);
-  let response;
-  try {
-    response = await fetch(`/api/prompthub/prompts?${params}`, {
-      cache: "no-store",
-      signal: controller.signal
-    });
-  } finally {
-    clearTimeout(timer);
-  }
-
-  const json = await response.json();
-  if (!response.ok || !json.success) throw new Error(json.error || "加载失败");
+  const limit = 40;
+  const items = (await loadLocalPromptIndex()).filter((item) => itemMatchesSearch(item, search));
+  const start = (pageNumber - 1) * limit;
+  const json = {
+    success: true,
+    data: items.slice(start, start + limit),
+    pagination: {
+      page: pageNumber,
+      limit,
+      total: items.length,
+      hasNext: start + limit < items.length,
+      totalPages: Math.max(1, Math.ceil(items.length / limit))
+    }
+  };
 
   if (prepareSizes) await prepareImageSizes(json.data || []);
   pageCache.set(key, json);
