@@ -1,7 +1,7 @@
 const chatLog = document.querySelector("#chatLog");
 const queryInput = document.querySelector("#machineQuery");
-const searchBtn = document.querySelector("#searchMachineBtn");
-const draftBtn = document.querySelector("#draftPromptBtn");
+const searchGalleryBtn = document.querySelector("#searchGalleryBtn");
+const sendChatBtn = document.querySelector("#sendChatBtn");
 const resultsEl = document.querySelector("#machineResults");
 const statsEl = document.querySelector("#machineStats");
 const assistantModelInput = document.querySelector("#assistantModelInput");
@@ -196,6 +196,53 @@ async function askAssistant(mode, query, matches = []) {
   const json = await readJsonResponse(response);
   if (!response.ok || json.error) throw new Error(json.error || "AI 助手请求失败");
   return json.answer;
+}
+
+function updateGalleryMatches(query) {
+  lastMatches = searchLocalGallery(query);
+  renderMatches(lastMatches);
+  const best = lastMatches[0]?.score || 0;
+  statsEl.textContent = `已从 ${allPrompts.length} 个本地资源中筛出 ${lastMatches.length} 个候选，最高匹配 ${Math.round(best)}。`;
+  return { best, matches: lastMatches };
+}
+
+function searchGalleryOnly() {
+  const query = queryInput.value.trim();
+  if (!query) {
+    statsEl.textContent = "先输入关键词或创作需求，再搜索本地图库。";
+    return;
+  }
+
+  searchGalleryBtn.disabled = true;
+  updateGalleryMatches(query);
+  searchGalleryBtn.disabled = false;
+}
+
+async function sendChatMessage() {
+  const query = queryInput.value.trim();
+  if (!query) {
+    addBubble("assistant", "先输入你想聊的问题或创作需求，我再回复你。");
+    return;
+  }
+
+  if (!assistantConfigured) {
+    addBubble("assistant", "还没有配置 AI 助手接口。请先点右上角“AI 助手”添加网址、Key 和模型名，然后我就能正常聊天。");
+    openAssistantSettingsModal();
+    return;
+  }
+
+  sendChatBtn.disabled = true;
+  addBubble("user", query);
+  const { matches } = updateGalleryMatches(query);
+
+  try {
+    const answer = await askAssistant("chat", query, matches);
+    addBubble("assistant", answer);
+  } catch (error) {
+    addBubble("assistant", error.message);
+  } finally {
+    sendChatBtn.disabled = false;
+  }
 }
 
 async function runSearch() {
@@ -426,8 +473,8 @@ async function testAssistantSettings() {
   }
 }
 
-searchBtn.addEventListener("click", runSearch);
-draftBtn.addEventListener("click", draftPrompt);
+searchGalleryBtn.addEventListener("click", searchGalleryOnly);
+sendChatBtn.addEventListener("click", sendChatMessage);
 openQuickGenerateBtn.addEventListener("click", () => {
   if (queryInput.value.trim() && !sessionStorage.getItem("quickGeneratePrompt")) {
     sessionStorage.setItem("quickGeneratePrompt", queryInput.value.trim());
@@ -481,7 +528,7 @@ document.addEventListener("keydown", (event) => {
     closeApiSettingsModal();
     closeAssistantSettingsModal();
   }
-  if ((event.ctrlKey || event.metaKey) && event.key === "Enter") runSearch();
+  if ((event.ctrlKey || event.metaKey) && event.key === "Enter") sendChatMessage();
 });
 
 loadAssistantSettings();
