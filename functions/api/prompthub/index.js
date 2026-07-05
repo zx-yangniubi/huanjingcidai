@@ -1,55 +1,60 @@
-const columnTags = "gptimage2,gpt-image2,gpt-image-2,gptimage,gpt-image,openai-image,chatgpt";
-
-export async function onRequestGet({ request }) {
+export async function onRequestGet({ request, env }) {
   const current = new URL(request.url);
-  const search = current.searchParams.get("search") || "";
-  const pages = Math.min(Number(current.searchParams.get("pages") || 90), 120);
-  const items = [];
-  const seen = new Set();
-  const categories = {};
-  let sourceTotal = 0;
+  const search = normalize(current.searchParams.get("search") || "");
 
-  for (let page = 1; page <= pages; page += 1) {
-    const remote = new URL("https://prompthub.xin/api/prompts/public");
-    remote.searchParams.set("baseTags", columnTags);
-    remote.searchParams.set("page", String(page));
-    remote.searchParams.set("limit", "40");
-    remote.searchParams.set("sortBy", "newest");
-    if (search) remote.searchParams.set("search", search);
-    const data = await fetchJson(remote.toString());
-    if (!data.success) return json(data, data.status || 502);
-    sourceTotal = Number(data.pagination?.total || sourceTotal || 0);
-    for (const item of data.data || []) {
-      const id = String(item.id);
-      if (seen.has(id)) continue;
-      seen.add(id);
-      items.push(item);
-      const category = item.categoryDisplayName || item.category || "提示词";
-      categories[category] = (categories[category] || 0) + 1;
-    }
-    if (!data.pagination?.hasNext || items.length >= sourceTotal) break;
+  const index = await readLocalIndex(request, env);
+  if (!index.success) return json(index, index.status || 502);
+
+  const items = filterItems(index.data || [], search);
+  const categories = {};
+  for (const item of items) {
+    const category = item.categoryDisplayName || item.category || "提示词";
+    categories[category] = (categories[category] || 0) + 1;
   }
 
   return json({
     success: true,
     data: items,
     categories,
-    pagination: { total: items.length, totalPages: Math.ceil(items.length / 40), sourceTotal: sourceTotal || items.length },
-    cloudflareLimited: false
+    pagination: {
+      total: items.length,
+      totalPages: Math.max(1, Math.ceil(items.length / 40)),
+      sourceTotal: index.data?.length || items.length
+    },
+    localIndex: true
   });
 }
 
-async function fetchJson(url) {
+async function readLocalIndex(request, env) {
   try {
-    const upstream = await fetch(url, { headers: { "user-agent": "Mozilla/5.0" } });
-    const text = await upstream.text();
-    const contentType = upstream.headers.get("content-type") || "";
-    if (!contentType.includes("application/json") || /^\s*</.test(text)) return { success: false, status: upstream.ok ? 502 : upstream.status, error: `PromptHub 临时返回网页错误页（${upstream.status}），请稍后重试。` };
-    const data = JSON.parse(text);
-    return upstream.ok ? data : { success: false, status: upstream.status, error: data?.error || `PromptHub ${upstream.status}` };
+    if (!env?.ASSETS?.fetch) return { success: false, status: 500, error: "Cloudflare 静态资源绑定不可用。" };
+    const url = new URL("/data/prompts-index.json", request.url);
+    const response = await env.ASSETS.fetch(new Request(url, { method: "GET" }));
+    const data = await response.json();
+    if (!response.ok || !data?.success) {
+      return { success: false, status: response.status, error: data?.error || "本地图库索引读取失败。" };
+    }
+    return data;
   } catch (error) {
-    return { success: false, status: 502, error: `代理请求失败：${error.message}` };
+    return { success: false, status: 502, error: `本地图库索引读取失败：${error.message}` };
   }
+}
+
+function filterItems(items, search) {
+  if (!search) return items;
+  return items.filter((item) => normalize([
+    item.title,
+    item.description,
+    item.content,
+    item.search_text,
+    item.categoryDisplayName,
+    item.category,
+    ...(item.tags || [])
+  ].join(" ")).includes(search));
+}
+
+function normalize(value) {
+  return String(value || "").normalize("NFKC").trim().toLowerCase();
 }
 
 function json(payload, status = 200) {
@@ -58,4 +63,3 @@ function json(payload, status = 200) {
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
   });
 }
-
